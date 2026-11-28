@@ -207,7 +207,7 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(20
 </div>
 
 <div class="page active" id="page-dash">
-  <div class="ph" style="flex-wrap:wrap;row-gap:8px"><div class="ptitle">Nutri<span style="color:var(--accent)">Track</span> <span onclick="showChangelog()" style="font-size:.58rem;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;font-weight:400;vertical-align:middle;white-space:nowrap">v2.29.5</span></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto"><div style="display:flex;align-items:center;gap:5px;font-size:.72rem;white-space:nowrap"><div id="cloudDot" style="width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0"></div><span id="cloudTxt" style="color:var(--muted);white-space:nowrap">sin nube</span></div><div class="pill" id="dashDate" style="white-space:nowrap"></div></div></div>
+  <div class="ph" style="flex-wrap:wrap;row-gap:8px"><div class="ptitle">Nutri<span style="color:var(--accent)">Track</span> <span onclick="showChangelog()" style="font-size:.58rem;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;font-weight:400;vertical-align:middle;white-space:nowrap">v2.29.6</span></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto"><div style="display:flex;align-items:center;gap:5px;font-size:.72rem;white-space:nowrap"><div id="cloudDot" style="width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0"></div><span id="cloudTxt" style="color:var(--muted);white-space:nowrap">sin nube</span></div><div class="pill" id="dashDate" style="white-space:nowrap"></div></div></div>
   <div class="sec">
     <div class="ptabs">
       <div class="pt active" id="pt-day" onclick="setPeriod('day',this)">Hoy</div>
@@ -1124,7 +1124,9 @@ function gymTypeFor(key){
         if(!isRestDayV2(dk))trainDaysThisWeek.push(dk);
       }
       var idx=trainDaysThisWeek.indexOf(key);
-      result=(idx>=0&&idx<GYM_SEQ_V2.length)?GYM_SEQ_V2[idx]:'libre';
+      // Un 5to dia de entreno (o mas) en la misma semana continua la secuencia en ciclo (Superior A, Inferior A...)
+      // en vez de quedar en 'libre' - antes el boton cambiaba a 'entrenamiento' pero no salian los ejercicios.
+      result=(idx>=0)?GYM_SEQ_V2[idx%GYM_SEQ_V2.length]:'libre';
     }
   }
   else{
@@ -2854,6 +2856,10 @@ function renderValResultado(d){
   document.getElementById('val-resultado').innerHTML=h;
 }
 var CHANGELOG=[
+  {v:'2.29.6',fecha:'2026-11-28',cambios:[
+    'CORREGIDO: al marcar un dia de descanso (ej. sabado) como "dia de entrenamiento", solo cambiaba el boton y no salian los ejercicios. Causa: la secuencia solo tenia 4 rutinas (Superior A, Inferior A, Superior B, Inferior B) y el 5to dia de entreno de la semana quedaba como "libre". Ahora un dia extra continua la secuencia en ciclo (el 5to es Superior A) y muestra sus musculos, series e Iniciar rutina',
+    'Al agregar un 5to dia se mantiene el aviso de recuperacion si quedan 3 o mas dias de entreno seguidos'
+  ]},
   {v:'2.29.5',fecha:'2026-10-14',cambios:[
     'CORREGIDO: los numeros de los cuadritos del Dashboard y de la fila de peso por seccion salian cortados con "..." (ej. "41..." en vez de "41.1"). Ya no se usan puntos suspensivos - el tamano de letra se ajusta segun la longitud del valor y el ancho real de la tarjeta, asi el numero siempre se ve completo',
     'La fila de peso por seccion ahora muestra solo el numero (ej. 41.1) y la unidad va en el titulo "(kg)", para que el numero se lea grande aun en pantallas chicas'
