@@ -219,7 +219,7 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(20
 </div>
 
 <div class="page active" id="page-dash">
-  <div class="ph" style="flex-wrap:wrap;row-gap:8px"><div class="ptitle">Nutri<span style="color:var(--accent)">Track</span> <span onclick="showChangelog()" style="font-size:.58rem;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;font-weight:400;vertical-align:middle;white-space:nowrap">v2.41.2</span></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto"><div style="display:flex;align-items:center;gap:5px;font-size:.72rem;white-space:nowrap"><div id="cloudDot" style="width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0"></div><span id="cloudTxt" style="color:var(--muted);white-space:nowrap">sin nube</span></div><div class="pill" id="dashDate" style="white-space:nowrap"></div></div></div>
+  <div class="ph" style="flex-wrap:wrap;row-gap:8px"><div class="ptitle">Nutri<span style="color:var(--accent)">Track</span> <span onclick="showChangelog()" style="font-size:.58rem;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;font-weight:400;vertical-align:middle;white-space:nowrap">v2.41.3</span></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto"><div style="display:flex;align-items:center;gap:5px;font-size:.72rem;white-space:nowrap"><div id="cloudDot" style="width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0"></div><span id="cloudTxt" style="color:var(--muted);white-space:nowrap">sin nube</span></div><div class="pill" id="dashDate" style="white-space:nowrap"></div></div></div>
   <div class="sec">
     <div class="ptabs">
       <div class="pt active" id="pt-day" onclick="setPeriod('day',this)">Hoy</div>
@@ -2743,16 +2743,27 @@ var DISH_SEED=[
 // DISH_ADD: platillos que se agregan despues. Se cargan una sola vez en cada dispositivo aunque ya tengas platillos
 // (solo los que no existan por id; si luego los borras no regresan).
 var DISH_ADD=[
+{f:'ntdishes_add1',items:[
 {id:'sd_tostada',n:'Tostada de ceviche o aguachile',u:'tostada',ch:{cereales:1,proteina:1.5,grasas_sin:0.5},gr:{},ex:[
  {n:'Ceviche',g:'verduras',a:0.25,pu:true,x:'Tipo'},{n:'Aguachile',g:'verduras',a:0.25,pu:true,x:'Tipo'},
  {n:'Aguacate',g:'grasas_sin',a:0.5,pu:true,on:false}]},
 {id:'sd_aguachile',n:'Plato de aguachile',ch:{verduras:1,proteina:5},gr:{},ex:[
  {n:'Aguacate',g:'grasas_sin',a:1},
  {n:'Tostadas o galletas',g:'cereales',a:1,on:false}]}
+]},
+{f:'ntdishes_add2',items:[
+{id:'sd_fortachon',n:'Fortachon (orden)',ch:{proteina:8,grasas_sin:3,verduras:0.5},gr:{},ex:[
+ {n:'Tortillas (3)',g:'cereales',a:3,on:false}]}
+]}
 ];
 function seedDishes(){try{
   if(localStorage.getItem('ntdishes_seed')!=='1'){var cur0=gdish();localStorage.setItem('ntdishes_seed','1');if(!cur0.length)sdish(DISH_SEED.map(function(d){return JSON.parse(JSON.stringify(d));}));}
-  if(localStorage.getItem('ntdishes_add1')!=='1'){var cur=gdish(),ids={};cur.forEach(function(d){ids[d.id]=1;});localStorage.setItem('ntdishes_add1','1');var nw=DISH_ADD.filter(function(d){return !ids[d.id];});if(nw.length)sdish(cur.concat(nw.map(function(d){return JSON.parse(JSON.stringify(d));})));}
+  DISH_ADD.forEach(function(b){
+    if(localStorage.getItem(b.f)==='1')return;
+    var cur=gdish(),ids={};cur.forEach(function(d){ids[d.id]=1;});localStorage.setItem(b.f,'1');
+    var nw=b.items.filter(function(d){return !ids[d.id];});
+    if(nw.length)sdish(cur.concat(nw.map(function(d){return JSON.parse(JSON.stringify(d));})));
+  });
 }catch(e){}}
 function dishOptions(d){var out=[],seen={};(d.ex||[]).forEach(function(r){if(!seen[r.n]){seen[r.n]={n:r.n,x:r.x||'',on:r.on!==false,rows:[]};out.push(seen[r.n]);}seen[r.n].rows.push(r);});return out;}
 function dishDefaultOn(d){var on=[],usedX={};dishOptions(d).forEach(function(o){if(!o.on)return;if(o.x){if(usedX[o.x])return;usedX[o.x]=1;}on.push(o.n);});return on;}
@@ -3250,6 +3261,9 @@ function renderValResultado(d){
   document.getElementById('val-resultado').innerHTML=h;
 }
 var CHANGELOG=[
+  {v:'2.41.3',fecha:'2026-11-30',cambios:[
+    'Nuevo platillo: Fortachon (orden) con pastor, bistec, jamon, tocino, cebolla y queso; las tortillas son opcionales',
+  ]},
   {v:'2.41.2',fecha:'2026-11-30',cambios:[
     'Agregar platillo: la lista ahora es de una sola columna (un platillo por renglon, con su pista a la derecha) para leerse mejor',
   ]},
