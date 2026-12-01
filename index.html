@@ -219,7 +219,7 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(20
 </div>
 
 <div class="page active" id="page-dash">
-  <div class="ph" style="flex-wrap:wrap;row-gap:8px"><div class="ptitle">Nutri<span style="color:var(--accent)">Track</span> <span onclick="showChangelog()" style="font-size:.58rem;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;font-weight:400;vertical-align:middle;white-space:nowrap">v2.41.4</span></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto"><div style="display:flex;align-items:center;gap:5px;font-size:.72rem;white-space:nowrap"><div id="cloudDot" style="width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0"></div><span id="cloudTxt" style="color:var(--muted);white-space:nowrap">sin nube</span></div><div class="pill" id="dashDate" style="white-space:nowrap"></div></div></div>
+  <div class="ph" style="flex-wrap:wrap;row-gap:8px"><div class="ptitle">Nutri<span style="color:var(--accent)">Track</span> <span onclick="showChangelog()" style="font-size:.58rem;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;font-weight:400;vertical-align:middle;white-space:nowrap">v2.41.5</span></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto"><div style="display:flex;align-items:center;gap:5px;font-size:.72rem;white-space:nowrap"><div id="cloudDot" style="width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0"></div><span id="cloudTxt" style="color:var(--muted);white-space:nowrap">sin nube</span></div><div class="pill" id="dashDate" style="white-space:nowrap"></div></div></div>
   <div class="sec">
     <div class="ptabs">
       <div class="pt active" id="pt-day" onclick="setPeriod('day',this)">Hoy</div>
@@ -2187,7 +2187,7 @@ function renderDia(){
   }
   document.getElementById('day-meds').innerHTML=mh;
   var h=isToday?new Date().getHours():25;var plan=WP[dow];var tlh='';
-  MO.forEach(function(m){var mt=mgForKey(key)[m.k];var mp=(day.mp&&day.mp[m.k])||{};var gks=Object.keys(mt);var done=0;gks.forEach(function(g){if((mp[g]||0)>=mt[g])done++;});var pct=Math.round(done/gks.length*100);var ws=MKW[m.k][0];var we=MKW[m.k][1];var cur=h>=ws&&h<we;var lc=cur?'var(--accent)':h>=we?'var(--muted)':'var(--text)';var bc2=pct>=100?'var(--good)':pct>0?'var(--accent)':'var(--border)';tlh+='<div class="tl-meal" style="'+(cur?'border-color:var(--accent)':'')+(pct>=100?';border-color:var(--good)':'')+'"><div class="tl-head" onclick="toggleMeal(\''+m.k+'\',\''+key+'\')""><div class="tl-lbl" style="color:'+lc+'">'+m.l+'<span class="tl-time">'+m.t+'</span></div><div class="tl-prog"><div class="tl-bar"><div class="tl-fill" id="tfill-'+m.k+'" style="width:'+pct+'%;background:'+bc2+'"></div></div><div class="tl-txt" id="ttxt-'+m.k+'">'+done+'/'+gks.length+'</div></div></div><div class="tl-body" id="tb-'+m.k+'"><div class="tl-hint">'+plan[m.k]+'</div><div class="chips" id="chips-'+m.k+'"></div></div></div>';});
+  MO.forEach(function(m){var mt=mgForKey(key)[m.k];var mp=(day.mp&&day.mp[m.k])||{};var gks=Object.keys(mt);var done=0;gks.forEach(function(g){if((mp[g]||0)>=mt[g])done++;});var pct=Math.round(gks.reduce(function(a,g){return a+Math.min(1,(mp[g]||0)/mt[g]);},0)/gks.length*100);var ws=MKW[m.k][0];var we=MKW[m.k][1];var cur=h>=ws&&h<we;var lc=cur?'var(--accent)':h>=we?'var(--muted)':'var(--text)';var bc2=pct>=100?'var(--good)':pct>0?'var(--accent)':'var(--border)';tlh+='<div class="tl-meal" style="'+(cur?'border-color:var(--accent)':'')+(pct>=100?';border-color:var(--good)':'')+'"><div class="tl-head" onclick="toggleMeal(\''+m.k+'\',\''+key+'\')""><div class="tl-lbl" style="color:'+lc+'">'+m.l+'<span class="tl-time">'+m.t+'</span></div><div class="tl-prog"><div class="tl-bar"><div class="tl-fill" id="tfill-'+m.k+'" style="width:'+pct+'%;background:'+bc2+'"></div></div><div class="tl-txt" id="ttxt-'+m.k+'">'+done+'/'+gks.length+'</div></div></div><div class="tl-body" id="tb-'+m.k+'"><div class="tl-hint">'+plan[m.k]+'</div><div class="chips" id="chips-'+m.k+'"></div></div></div>';});
   document.getElementById('day-tl').innerHTML=tlh;
   var curMeal=null;MO.forEach(function(m){var ws=MKW[m.k][0];var we=MKW[m.k][1];if(h>=ws&&h<we)curMeal=m.k;});
   if(curMeal){var tb=document.getElementById('tb-'+curMeal);if(tb){tb.classList.add('open');renderChips(curMeal,key,day);}}
@@ -2220,7 +2220,7 @@ function renderDia(){
 }
 function deleteWeight(key){var wts=gw();wts=wts.filter(function(w){return w.date!==key;});sw(wts);toast('Peso borrado');renderDia();renderDash();}
 function toggleMeal(mk,key){var tb=document.getElementById('tb-'+mk);tb.classList.toggle('open');if(tb.classList.contains('open'))renderChips(mk,key,gd(key));}
-function renderChips(mk,key,day){if(!day)day=gd(key);var mt=mgForKey(key)[mk];var mp=(day.mp&&day.mp[mk])||{};var h='';var gks=Object.keys(mt);var done2=0;gks.forEach(function(g){var tgt=mt[g];var curr=mp[g]||0;var pct=Math.min(100,curr/tgt*100);var done=curr>=tgt;if(done)done2++;h+='<div class="chip '+(done?'done':'')+'" onclick="openFM(\''+g+'\',\''+mk+'\','+tgt+',\''+key+'\')">';h+='<div class="chip-name" style="'+(done?'color:var(--good)':'')+'">'+PT[g].l+'</div>';h+='<div class="chip-bar"><div class="chip-fill" style="width:'+pct+'%;background:'+PT[g].c+'"></div></div>';h+='<div class="chip-cnt">'+curr+'/'+tgt+(done?' v':'')+'</div></div>';});document.getElementById('chips-'+mk).innerHTML=h;var headerPct=Math.round(done2/gks.length*100);var barColor=headerPct>=100?'var(--good)':headerPct>0?'var(--accent)':'var(--border)';var fill=document.getElementById('tfill-'+mk);var txt=document.getElementById('ttxt-'+mk);if(fill){fill.style.width=headerPct+'%';fill.style.background=barColor;}if(txt){txt.textContent=done2+'/'+gks.length;}var mealEl=document.getElementById('tb-'+mk);if(mealEl&&headerPct>=100)mealEl.parentElement.style.borderColor='var(--good)';else if(mealEl)mealEl.parentElement.style.borderColor='';}
+function renderChips(mk,key,day){if(!day)day=gd(key);var mt=mgForKey(key)[mk];var mp=(day.mp&&day.mp[mk])||{};var h='';var gks=Object.keys(mt);var done2=0;gks.forEach(function(g){var tgt=mt[g];var curr=mp[g]||0;var pct=Math.min(100,curr/tgt*100);var done=curr>=tgt;if(done)done2++;h+='<div class="chip '+(done?'done':'')+'" onclick="openFM(\''+g+'\',\''+mk+'\','+tgt+',\''+key+'\')">';h+='<div class="chip-name" style="'+(done?'color:var(--good)':'')+'">'+PT[g].l+'</div>';h+='<div class="chip-bar"><div class="chip-fill" style="width:'+pct+'%;background:'+PT[g].c+'"></div></div>';h+='<div class="chip-cnt">'+curr+'/'+tgt+(done?' v':'')+'</div></div>';});document.getElementById('chips-'+mk).innerHTML=h;var headerPct=Math.round(gks.reduce(function(a,g){return a+Math.min(1,(mp[g]||0)/mt[g]);},0)/gks.length*100);var barColor=headerPct>=100?'var(--good)':headerPct>0?'var(--accent)':'var(--border)';var fill=document.getElementById('tfill-'+mk);var txt=document.getElementById('ttxt-'+mk);if(fill){fill.style.width=headerPct+'%';fill.style.background=barColor;}if(txt){txt.textContent=done2+'/'+gks.length;}var mealEl=document.getElementById('tb-'+mk);if(mealEl&&headerPct>=100)mealEl.parentElement.style.borderColor='var(--good)';else if(mealEl)mealEl.parentElement.style.borderColor='';}
 function renderChecklist(key,day){if(!day.ch)day.ch=[];var ckh='';RC.forEach(function(rc,i){var ok=day.ch.indexOf(i)>=0;var isAuto=(i===4||i===6||i===7||i===8||i===9);ckh+='<div class="ci"'+(isAuto?' style="cursor:default"':' onclick="toggleCheck('+i+',\''+key+'\')"')+'>';ckh+='<div class="cbox" style="background:'+(ok?'var(--accent)':'transparent')+';border-color:'+(ok?'var(--accent)':'var(--border)')+'">'+( ok?'v':'')+'</div>';ckh+='<span class="clbl '+(ok?'done':'')+'">'+rc+(isAuto?' <span style="color:var(--muted);font-size:.68rem">(automático)</span>':'')+'</span></div>';});document.getElementById('day-checks').innerHTML=ckh;}
 // syncAutoChecks (definida abajo): reemplaza el auto-check unidireccional anterior por uno bidireccional
 // y agrega el calculo de "Porciones moderadas".
@@ -2931,7 +2931,9 @@ function applyDish(){
   day.dishes.push(entry);
   sd(key,day);syncAutoChecks(key,day);
   document.getElementById('dishModal').style.display='none';
-  renderDia();toast(d.n+' agregado');
+  renderDia();
+  Object.keys(res.placed).forEach(function(mk){var tb=document.getElementById('tb-'+mk);if(tb){tb.classList.add('open');renderChips(mk,key,day);}});
+  toast(d.n+' agregado');
 }
 function undoDish(i){
   var key=keyOf(viewDate);var day=gd(key);var x=(day.dishes||[])[i];if(!x)return;
@@ -3271,6 +3273,10 @@ function renderValResultado(d){
   document.getElementById('val-resultado').innerHTML=h;
 }
 var CHANGELOG=[
+  {v:'2.41.5',fecha:'2026-12-01',cambios:[
+    'Comidas y porciones: la barra de cada comida ahora muestra el avance parcial (antes solo se llenaba al completar un grupo completo)',
+    'Al agregar un platillo se abren las comidas donde cayeron las porciones para ver como se llenan',
+  ]},
   {v:'2.41.4',fecha:'2026-12-01',cambios:[
     'Nuevos platillos: Menudo (chico / grande), Quesadillas (solo queso, papa con chorizo y queso, champinones con queso) y Huevos con queso (4 por defecto)',
   ]},
