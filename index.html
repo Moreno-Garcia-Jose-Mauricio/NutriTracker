@@ -207,7 +207,7 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(20
 </div>
 
 <div class="page active" id="page-dash">
-  <div class="ph" style="flex-wrap:wrap;row-gap:8px"><div class="ptitle">Nutri<span style="color:var(--accent)">Track</span> <span onclick="showChangelog()" style="font-size:.58rem;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;font-weight:400;vertical-align:middle;white-space:nowrap">v2.30.0</span></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto"><div style="display:flex;align-items:center;gap:5px;font-size:.72rem;white-space:nowrap"><div id="cloudDot" style="width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0"></div><span id="cloudTxt" style="color:var(--muted);white-space:nowrap">sin nube</span></div><div class="pill" id="dashDate" style="white-space:nowrap"></div></div></div>
+  <div class="ph" style="flex-wrap:wrap;row-gap:8px"><div class="ptitle">Nutri<span style="color:var(--accent)">Track</span> <span onclick="showChangelog()" style="font-size:.58rem;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;font-weight:400;vertical-align:middle;white-space:nowrap">v2.31.0</span></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto"><div style="display:flex;align-items:center;gap:5px;font-size:.72rem;white-space:nowrap"><div id="cloudDot" style="width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0"></div><span id="cloudTxt" style="color:var(--muted);white-space:nowrap">sin nube</span></div><div class="pill" id="dashDate" style="white-space:nowrap"></div></div></div>
   <div class="sec">
     <div class="ptabs">
       <div class="pt active" id="pt-day" onclick="setPeriod('day',this)">Hoy</div>
@@ -2086,7 +2086,18 @@ var viewDate=(function(){
   if(ys&&ys.gymStart&&!ys.gymEnd)return yd;
   return today;
 })();
-function changeDay(d){var nd=new Date(viewDate);nd.setDate(nd.getDate()+d);var today=new Date();today.setHours(23,59,59,999);if(nd>today)return;viewDate=nd;renderDia();}
+// Rutina adelantada: abre SOLO la seccion de Gimnasio del dia de manana para empezar su rutina hoy
+// (Iniciar / series / pesos / Terminar funcionan igual) y retomarla manana. Nada mas de manana se muestra.
+var aheadMode=false;
+function tomorrowKey(){var d=new Date(todayKey()+'T12:00:00');d.setDate(d.getDate()+1);return fmtYMD(d);}
+// nextTrainKey: el proximo dia de entreno despues de hoy (hasta 7 dias adelante). Si manana es descanso, es el siguiente que si toca.
+function nextTrainKey(){var t=new Date(todayKey()+'T12:00:00');for(var i=1;i<=7;i++){var d=new Date(t);d.setDate(t.getDate()+i);var k=fmtYMD(d);if(gymTypeFor(k)!=='libre')return k;}return null;}
+// pendingAheadKey: dia futuro con rutina iniciada y sin terminar (para avisar hoy).
+function pendingAheadKey(){var t=new Date(todayKey()+'T12:00:00');var s=ls();for(var i=1;i<=7;i++){var d=new Date(t);d.setDate(t.getDate()+i);var k=fmtYMD(d);var x=s[k];if(x&&x.gymStart&&!x.gymEnd)return k;}return null;}
+function aheadPhrase(k){if(k===tomorrowKey())return 'de ma\u00f1ana';return 'del '+['domingo','lunes','martes','miercoles','jueves','viernes','sabado'][new Date(k+'T12:00:00').getDay()];}
+function startAheadMode(k){k=k||pendingAheadKey()||nextTrainKey();if(!k)return;aheadMode=true;viewDate=new Date(k+'T12:00:00');activeDiaTab='gimnasio';renderDia();window.scrollTo(0,0);}
+function exitAheadMode(){aheadMode=false;viewDate=new Date();activeDiaTab='gimnasio';renderDia();window.scrollTo(0,0);}
+function changeDay(d){if(aheadMode){if(d<0)exitAheadMode();return;}var nd=new Date(viewDate);nd.setDate(nd.getDate()+d);var today=new Date();today.setHours(23,59,59,999);if(nd>today)return;viewDate=nd;renderDia();}
 var _clockInterval=null;
 function startClock(){stopClock();function tick(){var el=document.getElementById('dn-date');if(!el)return;var now=new Date();var h=now.getHours();var m=now.getMinutes();var sec=now.getSeconds();el.textContent=now.toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})+' - '+(h<10?'0':'')+h+':'+(m<10?'0':'')+m+':'+(sec<10?'0':'')+sec;}tick();_clockInterval=setInterval(tick,1000);}
 function stopClock(){if(_clockInterval){clearInterval(_clockInterval);_clockInterval=null;}}
@@ -2094,6 +2105,16 @@ function renderDia(){
   var dtBtn=document.getElementById('dt-'+activeDiaTab);
   setDiaTab(activeDiaTab,dtBtn);
   var key=keyOf(viewDate);var day=gd(key);var isToday=key===todayKey();
+  var tabsBox=document.querySelector('#page-dia .ptabs');if(tabsBox&&tabsBox.parentElement)tabsBox.parentElement.style.display=aheadMode?'none':'';
+  if(aheadMode){
+    var adow=new Date(key+'T12:00:00').getDay();
+    var adn=['Domingo','Lunes','Martes','Miercoles','Jueves','Viernes','Sabado'][adow];document.getElementById('dn-name').textContent=key===tomorrowKey()?'Ma\u00f1ana - '+adn:adn+' (adelantada)';
+    document.getElementById('dn-date').textContent=new Date(key+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'});
+    var an=document.getElementById('dn-note');if(an)an.textContent='Rutina adelantada - solo gimnasio';
+    stopClock();document.getElementById('btn-next').disabled=true;
+    renderGym(key,day);renderExercise(day,key);
+    return;
+  }
   var nd=new Date(viewDate.toLocaleString('en-US',{timeZone:'America/Mexico_City'}));
   var dow=nd.getDay();
   var days_es=['Domingo','Lunes','Martes','Miercoles','Jueves','Viernes','Sabado'];
@@ -2244,7 +2265,7 @@ function renderExercise(day,key){
   if(!el)return;
   el.textContent=min+' min';
   bar.style.width=Math.min(100,min/60*100)+'%';
-  if(min===0&&!day.gymStart)meta.textContent='sin ejercicio hoy';
+  if(min===0&&!day.gymStart)meta.textContent=aheadMode?'sin ejercicio aun':'sin ejercicio hoy';
   else if(day.gymStart)meta.textContent='rutina en curso...';
   else if(min<30)meta.textContent='buen inicio - meta: 30-60 min';
   else if(min<60)meta.textContent='va muy bien!';
@@ -2406,6 +2427,14 @@ function renderGym(key,day){
       abandonedBanner='<div style="background:rgba(245,162,100,.12);border:1px solid rgba(245,162,100,.4);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:.78rem;color:var(--warn)">\u26A0 Tienes una sesion sin terminar de ayer (desde las '+yHM+') - probablemente cerraste la app antes de darle Terminar.<button class="wbtn" style="margin-top:8px;width:100%;background:var(--warn);border-color:var(--warn);color:#000" onclick="endAbandonedSession(\''+yKey+'\',\''+key+'\')">Terminar esa sesion ahora</button></div>';
     }
   }
+  if(aheadMode&&key>todayKey()){
+    abandonedBanner='<div style="background:rgba(100,212,245,.1);border:1px solid rgba(100,212,245,.4);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:.78rem;color:var(--blue)">Rutina adelantada: lo que registres aqui se guarda en el dia '+aheadPhrase(key)+'. Si le das Iniciar, acuerdate de darle Terminar antes de salir.<button class="wbtn" style="margin-top:8px;width:100%" onclick="exitAheadMode()">\u2039 Volver a hoy</button></div>';
+  }else if(key===todayKey()){
+    var pk=pendingAheadKey();
+    if(pk){
+      abandonedBanner+='<div style="background:rgba(100,212,245,.1);border:1px solid rgba(100,212,245,.4);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:.78rem;color:var(--blue)">Dejaste la rutina '+aheadPhrase(pk)+' iniciada. Term\u00ednala para que no cuente tiempo de m\u00e1s.<button class="wbtn" style="margin-top:8px;width:100%" onclick="startAheadMode(\''+pk+'\')">Ir a terminarla</button></div>';
+    }
+  }
   var GTk=gymTypesForKey(key);var typeLbl=type==='libre'?'Dia libre - dar gracias':GTk[type].l+' '+GTk[type].ico;
   if(type==='libre'){
     hdr.innerHTML='<div style="font-family:Syne,sans-serif;font-weight:800;font-size:.95rem">'+typeLbl+'</div>';
@@ -2432,6 +2461,10 @@ function renderGym(key,day){
     h+='<div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:12px 0 6px">Musculos - '+GTk[type].l+'</div>';
     GTk[type].muscles.forEach(function(mu){h+=renderGymMuscle(key,mu.n,mu.m,g.muscles[mu.n]||[false,false,false],g.weights[mu.n],mu.pos,g.positions[mu.n],g.reps[mu.n]);});
     h+=renderGymCardio(key,'cardioF','Cardio final',GYM_CARDIO_FIN,g.cardioF);
+    if(key===todayKey()&&!aheadMode&&key>=GYM_PLAN_CHANGE_DATE){
+      var tkA=nextTrainKey();var ttA=tkA?gymTypeFor(tkA):'libre';var gtA=tkA?gymTypesForKey(tkA):{};
+      if(tkA&&ttA!=='libre'&&gtA[ttA])h+='<button class="wbtn" style="width:100%;margin-top:14px" onclick="startAheadMode(\''+tkA+'\')">\u23e9 Adelantar la rutina '+aheadPhrase(tkA)+' ('+gtA[ttA].l+')</button>';
+    }
     h+='<div id="ex-manual-edit" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)"></div>';
   }
   el.innerHTML=h;
@@ -2889,6 +2922,11 @@ function renderValResultado(d){
   document.getElementById('val-resultado').innerHTML=h;
 }
 var CHANGELOG=[
+  {v:'2.31.0',fecha:'2026-11-30',cambios:[
+    'NUEVO: "Adelantar la rutina" (boton al final de la rutina de hoy). Abre SOLO la seccion de Gimnasio del siguiente dia de entrenamiento (manana, o el que siga si manana es descanso) para que puedas darle Iniciar, marcar series, poner pesos y reps, y Terminar cuando quieras. Comida, agua, checklist y lo demas de manana no se muestran ni se tocan',
+    'Manana puedes retomarla con Continuar: los minutos de las dos sesiones se suman y las series, pesos y reps ya quedan guardados. Un dia con avance conserva su rutina aunque muevas dias de descanso',
+    'Si dejas la rutina de manana iniciada sin terminar, hoy te sale un aviso con boton "Ir a terminarla" para que no cuente tiempo de mas'
+  ]},
   {v:'2.30.0',fecha:'2026-11-30',cambios:[
     'NUEVO: contador de repeticiones por serie en cada musculo. Al tocar la palomita de una serie se llenan solas las reps del objetivo (15, 12 y 10) y arriba a la derecha se suma el total (37 si haces todo). Si en una serie haces menos, cambias el numero y esa serie queda como fallo (naranja, "Fallo en serie 2"); si haces mas, queda azul ("Te sobro fuerza")',
     'No hay boton extra de fallo: se deduce de las reps que escribes. Si no escribes nada, no se guarda nada. Los dias anteriores no se modifican',
