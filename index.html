@@ -143,6 +143,10 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(20
 .dchip{background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:8px 14px;font-size:.8rem;font-weight:600;color:var(--text);cursor:pointer;font-family:inherit;transition:transform .12s ease,border-color .2s ease;}
 .dchip:active{transform:scale(.96);}
 .dchip.add{color:var(--accent);border-style:dashed;}
+.dgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.dgrid .dchip{border-radius:10px;text-align:left;padding:9px 10px;line-height:1.25;min-width:0;overflow-wrap:anywhere;}
+.dgrid .dchip small{display:block;font-size:.62rem;font-weight:500;color:var(--muted);margin-top:2px;}
+.dgrid .dchip.add{grid-column:1/-1;text-align:center;}
 .dseg{display:flex;gap:6px;margin:10px 0 4px;}
 .dseg button{flex:1;padding:9px 6px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--muted);font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer;}
 .dseg button.on{border-color:var(--accent);color:var(--accent);background:rgba(200,245,100,.08);}
@@ -214,7 +218,7 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(20
 </div>
 
 <div class="page active" id="page-dash">
-  <div class="ph" style="flex-wrap:wrap;row-gap:8px"><div class="ptitle">Nutri<span style="color:var(--accent)">Track</span> <span onclick="showChangelog()" style="font-size:.58rem;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;font-weight:400;vertical-align:middle;white-space:nowrap">v2.41.0</span></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto"><div style="display:flex;align-items:center;gap:5px;font-size:.72rem;white-space:nowrap"><div id="cloudDot" style="width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0"></div><span id="cloudTxt" style="color:var(--muted);white-space:nowrap">sin nube</span></div><div class="pill" id="dashDate" style="white-space:nowrap"></div></div></div>
+  <div class="ph" style="flex-wrap:wrap;row-gap:8px"><div class="ptitle">Nutri<span style="color:var(--accent)">Track</span> <span onclick="showChangelog()" style="font-size:.58rem;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;font-weight:400;vertical-align:middle;white-space:nowrap">v2.41.1</span></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto"><div style="display:flex;align-items:center;gap:5px;font-size:.72rem;white-space:nowrap"><div id="cloudDot" style="width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0"></div><span id="cloudTxt" style="color:var(--muted);white-space:nowrap">sin nube</span></div><div class="pill" id="dashDate" style="white-space:nowrap"></div></div></div>
   <div class="sec">
     <div class="ptabs">
       <div class="pt active" id="pt-day" onclick="setPeriod('day',this)">Hoy</div>
@@ -2735,7 +2739,20 @@ var DISH_SEED=[
 {id:'sd_riceatun',n:'Rice cakes con atun (4 pzas y 2 latas)',u:'orden',ch:{cereales:2,proteina:6},gr:{},ex:[]}
 ];
 // seedDishes: carga los platillos de arriba una sola vez y solo si no hay ninguno (no vuelve a ponerlos si los borras).
-function seedDishes(){try{if(localStorage.getItem('ntdishes_seed')==='1')return;var cur=gdish();localStorage.setItem('ntdishes_seed','1');if(cur.length)return;sdish(DISH_SEED.map(function(d){return JSON.parse(JSON.stringify(d));}));}catch(e){}}
+// DISH_ADD: platillos que se agregan despues. Se cargan una sola vez en cada dispositivo aunque ya tengas platillos
+// (solo los que no existan por id; si luego los borras no regresan).
+var DISH_ADD=[
+{id:'sd_tostada',n:'Tostada de ceviche o aguachile',u:'tostada',ch:{cereales:1,proteina:1.5,grasas_sin:0.5},gr:{},ex:[
+ {n:'Ceviche',g:'verduras',a:0.25,pu:true,x:'Tipo'},{n:'Aguachile',g:'verduras',a:0.25,pu:true,x:'Tipo'},
+ {n:'Aguacate',g:'grasas_sin',a:0.5,pu:true,on:false}]},
+{id:'sd_aguachile',n:'Plato de aguachile',ch:{verduras:1,proteina:5},gr:{},ex:[
+ {n:'Aguacate',g:'grasas_sin',a:1},
+ {n:'Tostadas o galletas',g:'cereales',a:1,on:false}]}
+];
+function seedDishes(){try{
+  if(localStorage.getItem('ntdishes_seed')!=='1'){var cur0=gdish();localStorage.setItem('ntdishes_seed','1');if(!cur0.length)sdish(DISH_SEED.map(function(d){return JSON.parse(JSON.stringify(d));}));}
+  if(localStorage.getItem('ntdishes_add1')!=='1'){var cur=gdish(),ids={};cur.forEach(function(d){ids[d.id]=1;});localStorage.setItem('ntdishes_add1','1');var nw=DISH_ADD.filter(function(d){return !ids[d.id];});if(nw.length)sdish(cur.concat(nw.map(function(d){return JSON.parse(JSON.stringify(d));})));}
+}catch(e){}}
 function dishOptions(d){var out=[],seen={};(d.ex||[]).forEach(function(r){if(!seen[r.n]){seen[r.n]={n:r.n,x:r.x||'',on:r.on!==false,rows:[]};out.push(seen[r.n]);}seen[r.n].rows.push(r);});return out;}
 function dishDefaultOn(d){var on=[],usedX={};dishOptions(d).forEach(function(o){if(!o.on)return;if(o.x){if(usedX[o.x])return;usedX[o.x]=1;}on.push(o.n);});return on;}
 // dayLimits: limite del dia por grupo (plan vigente), lo ya registrado y lo que queda.
@@ -2759,9 +2776,9 @@ function renderDishes(key,day){
   DISH_G.forEach(function(g){var l=lim[g];var over=l.r<0;h+='<div style="background:var(--card2);border:1px solid '+(over?'rgba(245,100,100,.5)':'var(--border)')+';border-radius:10px;padding:6px 4px;text-align:center"><div style="font-size:.9rem;line-height:1">'+PT[g].l.split(' ').pop()+'</div><div style="font-family:Syne,sans-serif;font-weight:800;font-size:.95rem;margin-top:3px;color:'+(over?'var(--bad)':(l.r===0?'var(--muted)':'var(--text)'))+'">'+(over?'+'+(-l.r):l.r)+'</div><div style="font-size:.58rem;color:var(--muted)">de '+l.t+'</div></div>';});
   h+='</div>';
   if(ds.length){
-    h+='<div style="display:flex;flex-wrap:wrap;gap:6px">';
-    ds.forEach(function(d){h+='<button class="dchip" onclick="openDish(\''+d.id+'\')">'+dEsc(d.n)+'</button>';});
-    h+='<button class="dchip add" onclick="openDishEdit(null)">+ Nuevo</button></div>';
+    h+='<div class="dgrid">';
+    ds.slice().sort(function(a,b){return String(a.n).localeCompare(String(b.n),'es',{sensitivity:'base'});}).forEach(function(d){var hint=d.u?'por '+dEsc(d.u):(dishHas(d.ch)&&dishHas(d.gr)?'chico / grande':'1 porcion');h+='<button class="dchip" onclick="openDish(\''+d.id+'\')">'+dEsc(d.n)+'<small>'+hint+'</small></button>';});
+    h+='<button class="dchip add" onclick="openDishEdit(null)">+ Nuevo platillo</button></div>';
   }else{
     h+='<div style="font-size:.76rem;color:var(--muted);line-height:1.5;margin-bottom:10px">Guarda los platillos que comes seguido con sus porciones y agregalos al dia en un toque.</div><button class="dchip add" onclick="openDishEdit(null)">+ Nuevo platillo</button>';
   }
@@ -3232,6 +3249,10 @@ function renderValResultado(d){
   document.getElementById('val-resultado').innerHTML=h;
 }
 var CHANGELOG=[
+  {v:'2.41.1',fecha:'2026-11-30',cambios:[
+    'Nuevos platillos: Tostada de ceviche o aguachile (por pieza) y Plato de aguachile (tamano normal)',
+    'Agregar platillo: ahora es una lista en cuadricula en orden alfabetico, con una pista de cada uno (por pieza, chico / grande)',
+  ]},
   {v:'2.41.0',fecha:'2026-11-30',cambios:[
     'Platillos precargados en Agregar platillo: pizza, hamburguesa, pozole, tacos, flautas, enchiladas, sushi, pasta, palomitas, refresco, consome, sopes y rice cakes, con porciones segun tu tabla SMAE (editables)',
     'La nube ya no borra tus platillos locales si recibe una lista vacia',
