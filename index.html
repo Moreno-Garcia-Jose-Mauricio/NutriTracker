@@ -219,7 +219,7 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(20
 </div>
 
 <div class="page active" id="page-dash">
-  <div class="ph" style="flex-wrap:wrap;row-gap:8px"><div class="ptitle">Nutri<span style="color:var(--accent)">Track</span> <span onclick="showChangelog()" style="font-size:.58rem;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;font-weight:400;vertical-align:middle;white-space:nowrap">v2.41.5</span></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto"><div style="display:flex;align-items:center;gap:5px;font-size:.72rem;white-space:nowrap"><div id="cloudDot" style="width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0"></div><span id="cloudTxt" style="color:var(--muted);white-space:nowrap">sin nube</span></div><div class="pill" id="dashDate" style="white-space:nowrap"></div></div></div>
+  <div class="ph" style="flex-wrap:wrap;row-gap:8px"><div class="ptitle">Nutri<span style="color:var(--accent)">Track</span> <span onclick="showChangelog()" style="font-size:.58rem;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;font-weight:400;vertical-align:middle;white-space:nowrap">v2.41.6</span></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto"><div style="display:flex;align-items:center;gap:5px;font-size:.72rem;white-space:nowrap"><div id="cloudDot" style="width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0"></div><span id="cloudTxt" style="color:var(--muted);white-space:nowrap">sin nube</span></div><div class="pill" id="dashDate" style="white-space:nowrap"></div></div></div>
   <div class="sec">
     <div class="ptabs">
       <div class="pt active" id="pt-day" onclick="setPeriod('day',this)">Hoy</div>
@@ -957,7 +957,7 @@ function gw(){
 function sw(w){localStorage.setItem('wts',JSON.stringify(w));autoSync();}
 function updateCloudUI(state){var dot=document.getElementById('cloudDot');var txt=document.getElementById('cloudTxt');if(!dot)return;if(state==='ok'){dot.style.background='var(--good)';txt.textContent='nube OK';}else if(state==='sync'){dot.style.background='var(--warn)';txt.textContent='sincronizando...';}else if(state==='err'){dot.style.background='var(--bad)';txt.textContent='error nube';}else{dot.style.background='var(--muted)';txt.textContent='sin nube';}}
 function cloudSync(){var cfg=gcfg();if(!cfg.token||!cfg.gist){toast('Configura la nube primero');showSetup();return;}updateCloudUI('sync');var data={nt4:localStorage.getItem('nt4'),wts:localStorage.getItem('wts'),dishes:localStorage.getItem('ntdishes'),updated:new Date().toISOString()};fetch('https://api.github.com/gists/'+cfg.gist,{method:'PATCH',headers:{'Authorization':'token '+cfg.token,'Content-Type':'application/json'},body:JSON.stringify({files:{'data.json':{content:JSON.stringify(data)}}})}).then(function(r){if(r.ok){updateCloudUI('ok');toast('Sincronizado');}else{updateCloudUI('err');toast('Error');}}).catch(function(){updateCloudUI('err');toast('Sin conexion');});}
-function cloudLoad(){var cfg=gcfg();if(!cfg.token||!cfg.gist){updateCloudUI('off');return;}updateCloudUI('sync');fetch('https://api.github.com/gists/'+cfg.gist,{headers:{'Authorization':'token '+cfg.token}}).then(function(r){return r.json();}).then(function(data){var content=data.files&&data.files['data.json']&&data.files['data.json'].content;if(content){var parsed=JSON.parse(content);var localUpdated=localStorage.getItem('nt4_updated');var cloudUpdated=parsed.updated;if(localUpdated&&cloudUpdated&&new Date(localUpdated)>new Date(cloudUpdated)){updateCloudUI('ok');cloudSync();return;}if(parsed.nt4)localStorage.setItem('nt4',parsed.nt4);if(parsed.wts)localStorage.setItem('wts',parsed.wts);if(parsed.dishes&&parsed.dishes!=='[]')localStorage.setItem('ntdishes',parsed.dishes);migrateAllGymData();updateCloudUI('ok');renderDash();toast('Datos cargados de la nube');}else{cloudSync();}}).catch(function(){updateCloudUI('err');});}
+function cloudLoad(){var cfg=gcfg();if(!cfg.token||!cfg.gist){updateCloudUI('off');return;}updateCloudUI('sync');fetch('https://api.github.com/gists/'+cfg.gist,{headers:{'Authorization':'token '+cfg.token}}).then(function(r){return r.json();}).then(function(data){var content=data.files&&data.files['data.json']&&data.files['data.json'].content;if(content){var parsed=JSON.parse(content);var localUpdated=localStorage.getItem('nt4_updated');var cloudUpdated=parsed.updated;if(localUpdated&&cloudUpdated&&new Date(localUpdated)>new Date(cloudUpdated)){updateCloudUI('ok');cloudSync();return;}if(parsed.nt4)localStorage.setItem('nt4',parsed.nt4);if(parsed.wts)localStorage.setItem('wts',parsed.wts);if(parsed.dishes&&parsed.dishes!=='[]')localStorage.setItem('ntdishes',parsed.dishes);seedDishes();try{renderDishes(keyOf(viewDate),gd(keyOf(viewDate)));}catch(e2){}migrateAllGymData();updateCloudUI('ok');renderDash();toast('Datos cargados de la nube');}else{cloudSync();}}).catch(function(){updateCloudUI('err');});}
 function showSetup(){var cfg=gcfg();if(cfg.token)document.getElementById('setup-token').value=cfg.token;if(cfg.gist)document.getElementById('setup-gist').value=cfg.gist;document.getElementById('setupModal').style.display='flex';}
 function saveSetup(){var token=document.getElementById('setup-token').value.trim();var gist=document.getElementById('setup-gist').value.trim();if(!token||!gist){toast('Completa ambos campos');return;}scfg({token:token,gist:gist});document.getElementById('setupModal').style.display='none';toast('Configuracion guardada');cloudLoad();}
 function backupData(){var data={nt4:localStorage.getItem('nt4'),wts:localStorage.getItem('wts'),dishes:localStorage.getItem('ntdishes'),fecha:todayKey()};var blob=new Blob([JSON.stringify(data)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nutritrack_backup_'+todayKey()+'.json';a.click();toast('Backup descargado');}
@@ -2766,14 +2766,15 @@ var DISH_ADD=[
  {n:'Tortillas (3)',g:'cereales',a:3,on:false}]}
 ]}
 ];
+// seedDishes: deja siempre cargados los platillos precargados (DISH_SEED + DISH_ADD). Solo agrega los que faltan por id
+// y respeta los que borraste (ntdishes_del). Se vuelve a correr despues de bajar datos de la nube, porque la nube
+// puede traer una lista vieja que no los incluye.
 function seedDishes(){try{
-  if(localStorage.getItem('ntdishes_seed')!=='1'){var cur0=gdish();localStorage.setItem('ntdishes_seed','1');if(!cur0.length)sdish(DISH_SEED.map(function(d){return JSON.parse(JSON.stringify(d));}));}
-  DISH_ADD.forEach(function(b){
-    if(localStorage.getItem(b.f)==='1')return;
-    var cur=gdish(),ids={};cur.forEach(function(d){ids[d.id]=1;});localStorage.setItem(b.f,'1');
-    var nw=b.items.filter(function(d){return !ids[d.id];});
-    if(nw.length)sdish(cur.concat(nw.map(function(d){return JSON.parse(JSON.stringify(d));})));
-  });
+  var del={};try{JSON.parse(localStorage.getItem('ntdishes_del')||'[]').forEach(function(i){del[i]=1;});}catch(e){}
+  var cur=gdish(),ids={};cur.forEach(function(d){ids[d.id]=1;});
+  var all=DISH_SEED.slice();DISH_ADD.forEach(function(b){all=all.concat(b.items);});
+  var nw=all.filter(function(d){return !ids[d.id]&&!del[d.id];});
+  if(nw.length)sdish(cur.concat(nw.map(function(d){return JSON.parse(JSON.stringify(d));})));
 }catch(e){}}
 function dishOptions(d){var out=[],seen={};(d.ex||[]).forEach(function(r){if(!seen[r.n]){seen[r.n]={n:r.n,x:r.x||'',on:r.on!==false,rows:[]};out.push(seen[r.n]);}seen[r.n].rows.push(r);});return out;}
 function dishDefaultOn(d){var on=[],usedX={};dishOptions(d).forEach(function(o){if(!o.on)return;if(o.x){if(usedX[o.x])return;usedX[o.x]=1;}on.push(o.n);});return on;}
@@ -2988,6 +2989,7 @@ function saveDish(){
 function deleteDish(){
   var b=document.getElementById('de-del');
   if(!_deArm){_deArm=true;if(b)b.textContent='Toca otra vez para eliminar';return;}
+  try{var _dl=JSON.parse(localStorage.getItem('ntdishes_del')||'[]');if(_dl.indexOf(_deId)<0)_dl.push(_deId);localStorage.setItem('ntdishes_del',JSON.stringify(_dl));}catch(e){}
   sdish(gdish().filter(function(d){return d.id!==_deId;}));
   document.getElementById('dishEditModal').style.display='none';
   renderDishes(keyOf(viewDate),gd(keyOf(viewDate)));toast('Platillo eliminado');
@@ -3273,6 +3275,9 @@ function renderValResultado(d){
   document.getElementById('val-resultado').innerHTML=h;
 }
 var CHANGELOG=[
+  {v:'2.41.6',fecha:'2026-12-01',cambios:[
+    'Arreglo: los platillos nuevos (aguachile, fortachon, menudo, quesadillas, huevos con queso) no aparecian porque la nube regresaba tu lista vieja; ahora se vuelven a cargar despues de sincronizar. Los que borres no regresan',
+  ]},
   {v:'2.41.5',fecha:'2026-12-01',cambios:[
     'Comidas y porciones: la barra de cada comida ahora muestra el avance parcial (antes solo se llenaba al completar un grupo completo)',
     'Al agregar un platillo se abren las comidas donde cayeron las porciones para ver como se llenan',
