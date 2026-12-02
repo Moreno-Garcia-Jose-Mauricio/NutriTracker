@@ -148,6 +148,11 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(20
 .dgrid .dchip span{min-width:0;}
 .dgrid .dchip small{flex-shrink:0;font-size:.66rem;font-weight:500;color:var(--muted);text-align:right;}
 .dgrid .dchip.add{justify-content:center;}
+.dsec{margin-bottom:10px;}
+.dsec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:transparent;border:none;border-bottom:1px solid var(--border);padding:10px 2px;color:var(--text);font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer;text-align:left;}
+.dsec-h small{font-weight:500;color:var(--muted);font-size:.7rem;margin-left:6px;}
+.dsec-h i{font-style:normal;color:var(--muted);font-size:.7rem;}
+.dsec .dgrid{margin-top:8px;}
 .dseg{display:flex;gap:6px;margin:10px 0 4px;}
 .dseg button{flex:1;padding:9px 6px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--muted);font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer;}
 .dseg button.on{border-color:var(--accent);color:var(--accent);background:rgba(200,245,100,.08);}
@@ -219,7 +224,7 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(20
 </div>
 
 <div class="page active" id="page-dash">
-  <div class="ph" style="flex-wrap:wrap;row-gap:8px"><div class="ptitle">Nutri<span style="color:var(--accent)">Track</span> <span onclick="showChangelog()" style="font-size:.58rem;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;font-weight:400;vertical-align:middle;white-space:nowrap">v2.41.7</span></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto"><div style="display:flex;align-items:center;gap:5px;font-size:.72rem;white-space:nowrap"><div id="cloudDot" style="width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0"></div><span id="cloudTxt" style="color:var(--muted);white-space:nowrap">sin nube</span></div><div class="pill" id="dashDate" style="white-space:nowrap"></div></div></div>
+  <div class="ph" style="flex-wrap:wrap;row-gap:8px"><div class="ptitle">Nutri<span style="color:var(--accent)">Track</span> <span onclick="showChangelog()" style="font-size:.58rem;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;font-weight:400;vertical-align:middle;white-space:nowrap">v2.42.0</span></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto"><div style="display:flex;align-items:center;gap:5px;font-size:.72rem;white-space:nowrap"><div id="cloudDot" style="width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0"></div><span id="cloudTxt" style="color:var(--muted);white-space:nowrap">sin nube</span></div><div class="pill" id="dashDate" style="white-space:nowrap"></div></div></div>
   <div class="sec">
     <div class="ptabs">
       <div class="pt active" id="pt-day" onclick="setPeriod('day',this)">Hoy</div>
@@ -2751,6 +2756,16 @@ var DISH_ADD=[
  {n:'Aguacate',g:'grasas_sin',a:1},
  {n:'Tostadas o galletas',g:'cereales',a:1,on:false}]}
 ]},
+{f:'ntdishes_add5',items:[
+{id:'sd_agua',n:'Agua fresca Michoacana',ch:{cereales:2},gr:{},ex:[
+ {n:'Vaso',g:'cereales',a:0,x:'Tamano'},{n:'Medio litro',g:'cereales',a:1,x:'Tamano'},{n:'Litro',g:'cereales',a:4,x:'Tamano'},
+ {n:'Sandia',g:'cereales',a:0,x:'Sabor'},{n:'Limon',g:'cereales',a:0,x:'Sabor'},{n:'Guayaba',g:'cereales',a:0,x:'Sabor'},{n:'Lima',g:'cereales',a:0,x:'Sabor'},{n:'Jamaica',g:'cereales',a:0,x:'Sabor'}]},
+{id:'sd_mc_papas_m',n:"McDonald's Papas medianas",ch:{cereales:2.5,grasas_sin:2.5},gr:{},ex:[]},
+{id:'sd_mc_papas_g',n:"McDonald's Papas grandes",ch:{cereales:3.25,grasas_sin:3},gr:{},ex:[]},
+{id:'sd_mc_nuggets',n:"McDonald's 10 Nuggets",ch:{cereales:2,proteina:3,grasas_sin:2.5},gr:{},ex:[
+ {n:'Papas medianas',g:'cereales',a:2.5,on:false},{n:'Papas medianas',g:'grasas_sin',a:2.5,on:false},
+ {n:'Papas grandes',g:'cereales',a:3.25,on:false},{n:'Papas grandes',g:'grasas_sin',a:3,on:false}]}
+]},
 {f:'ntdishes_add4',items:[
 {id:'sd_papa',n:'Papa horneada con queso y tocino',ch:{cereales:4,proteina:2.5,grasas_sin:1.5},gr:{},ex:[]},
 {id:'sd_medalla',n:'Medallas de carne magra asada',u:'medalla',ch:{proteina:1},gr:{},ex:[]},
@@ -2780,12 +2795,15 @@ var DISH_ADD=[
 // seedDishes: deja siempre cargados los platillos precargados (DISH_SEED + DISH_ADD). Solo agrega los que faltan por id
 // y respeta los que borraste (ntdishes_del). Se vuelve a correr despues de bajar datos de la nube, porque la nube
 // puede traer una lista vieja que no los incluye.
+var DISH_CATS=[['bebidas','Bebidas'],['platillos','Platillos'],['starbucks','Starbucks'],['tarascos','Tarascos'],['mcdonalds',"McDonald's"]];
+var CAT_BY_ID={sd_refresco:'bebidas',sd_agua:'bebidas',sd_fortachon:'tarascos',sd_sb_caramel:'starbucks',sd_sb_dragon:'starbucks',sd_sb_toffee:'starbucks',sd_sb_dona:'starbucks',sd_sb_envuelto:'starbucks',sd_sb_panini:'starbucks',sd_mc_papas_m:'mcdonalds',sd_mc_papas_g:'mcdonalds',sd_mc_nuggets:'mcdonalds'};
 function seedDishes(){try{
   var del={};try{JSON.parse(localStorage.getItem('ntdishes_del')||'[]').forEach(function(i){del[i]=1;});}catch(e){}
   var cur=gdish(),ids={};cur.forEach(function(d){ids[d.id]=1;});
   var all=DISH_SEED.slice();DISH_ADD.forEach(function(b){all=all.concat(b.items);});
-  var nw=all.filter(function(d){return !ids[d.id]&&!del[d.id];});
-  if(nw.length)sdish(cur.concat(nw.map(function(d){return JSON.parse(JSON.stringify(d));})));
+  var nw=all.filter(function(d){return !ids[d.id]&&!del[d.id];}).map(function(d){var c=JSON.parse(JSON.stringify(d));c.cat=CAT_BY_ID[c.id]||'platillos';return c;});
+  var ch=false;cur.forEach(function(d){if(!d.cat){d.cat=CAT_BY_ID[d.id]||'platillos';ch=true;}});
+  if(nw.length||ch)sdish(cur.concat(nw));
 }catch(e){}}
 function dishOptions(d){var out=[],seen={};(d.ex||[]).forEach(function(r){if(!seen[r.n]){seen[r.n]={n:r.n,x:r.x||'',on:r.on!==false,rows:[]};out.push(seen[r.n]);}seen[r.n].rows.push(r);});return out;}
 function dishDefaultOn(d){var on=[],usedX={};dishOptions(d).forEach(function(o){if(!o.on)return;if(o.x){if(usedX[o.x])return;usedX[o.x]=1;}on.push(o.n);});return on;}
@@ -2802,6 +2820,8 @@ function dishMaxQty(d,on,lim){
 // dishOver: grupos donde estas porciones pasarian el limite del dia.
 function dishOver(amounts,lim){return Object.keys(amounts).filter(function(g){return amounts[g]>lim[g].r+1e-9;});}
 var _dsId=null,_dsSize='ch',_dsOn=[],_dsQty=1,_dsStart='auto',_deId=null,_deArm=false;
+function dishSecOpen(){try{return JSON.parse(localStorage.getItem('ntdishsec')||'{}')||{};}catch(e){return {};}}
+function toggleDishSec(c){var o=dishSecOpen();if(o[c])delete o[c];else o[c]=1;try{localStorage.setItem('ntdishsec',JSON.stringify(o));}catch(e){}var k=keyOf(viewDate);renderDishes(k,gd(k));}
 function renderDishes(key,day){
   var el=document.getElementById('dish-box');if(!el)return;
   var ds=gdish();var h='';
@@ -2810,9 +2830,19 @@ function renderDishes(key,day){
   DISH_G.forEach(function(g){var l=lim[g];var over=l.r<0;h+='<div style="background:var(--card2);border:1px solid '+(over?'rgba(245,100,100,.5)':'var(--border)')+';border-radius:10px;padding:6px 4px;text-align:center"><div style="font-size:.9rem;line-height:1">'+PT[g].l.split(' ').pop()+'</div><div style="font-family:Syne,sans-serif;font-weight:800;font-size:.95rem;margin-top:3px;color:'+(over?'var(--bad)':(l.r===0?'var(--muted)':'var(--text)'))+'">'+(over?'+'+(-l.r):l.r)+'</div><div style="font-size:.58rem;color:var(--muted)">de '+l.t+'</div></div>';});
   h+='</div>';
   if(ds.length){
-    h+='<div class="dgrid">';
-    ds.slice().sort(function(a,b){return String(a.n).localeCompare(String(b.n),'es',{sensitivity:'base'});}).forEach(function(d){var hint=d.u?'por '+dEsc(d.u):(dishHas(d.ch)&&dishHas(d.gr)?'chico / grande':'1 porcion');h+='<button class="dchip" onclick="openDish(\''+d.id+'\')"><span>'+dEsc(d.n)+'</span><small>'+hint+'</small></button>';});
-    h+='<button class="dchip add" onclick="openDishEdit(null)">+ Nuevo platillo</button></div>';
+    var openS=dishSecOpen();
+    DISH_CATS.forEach(function(ct){
+      var list=ds.filter(function(d){return (d.cat||'platillos')===ct[0];});if(!list.length)return;
+      var op=!!openS[ct[0]];
+      h+='<div class="dsec"><button class="dsec-h" onclick="toggleDishSec(\''+ct[0]+'\')"><span>'+dEsc(ct[1])+'<small>'+list.length+'</small></span><i>'+(op?'\u25B2':'\u25BC')+'</i></button>';
+      if(op){
+        h+='<div class="dgrid">';
+        list.slice().sort(function(a,b){return String(a.n).localeCompare(String(b.n),'es',{sensitivity:'base'});}).forEach(function(d){var hint=d.u?'por '+dEsc(d.u):(dishHas(d.ch)&&dishHas(d.gr)?'chico / grande':'1 porcion');h+='<button class="dchip" onclick="openDish(\''+d.id+'\')"><span>'+dEsc(d.n)+'</span><small>'+hint+'</small></button>';});
+        h+='</div>';
+      }
+      h+='</div>';
+    });
+    h+='<button class="dchip add" style="width:100%" onclick="openDishEdit(null)">+ Nuevo platillo</button>';
   }else{
     h+='<div style="font-size:.76rem;color:var(--muted);line-height:1.5;margin-bottom:10px">Guarda los platillos que comes seguido con sus porciones y agregalos al dia en un toque.</div><button class="dchip add" onclick="openDishEdit(null)">+ Nuevo platillo</button>';
   }
@@ -2900,7 +2930,7 @@ function renderDishModal(){
     lastX=o.x;
     if(hdr)h+='<div style="font-size:.64rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:12px 0 2px">'+dEsc(hdr)+'</div>';
     var on=_dsOn.indexOf(o.n)>=0;
-    var desc=o.rows.map(function(r){return '+'+r.a+(r.pu?'/pza':'')+' '+PT[r.g].l;}).join(' ');
+    var desc=o.rows.filter(function(r){return r.a>0;}).map(function(r){return '+'+r.a+(r.pu?'/pza':'')+' '+PT[r.g].l;}).join(' ');
     h+='<div class="ci" onclick="toggleDishOpt('+idx+')"><div class="cbox" style="'+(o.x?'border-radius:50%;':'')+'background:'+(on?'var(--accent)':'transparent')+';border-color:'+(on?'var(--accent)':'var(--border)')+';color:#000">'+(on?'v':'')+'</div><span class="clbl '+(on?'':'done')+'">'+dEsc(o.n)+' <span style="color:var(--muted);font-size:.72rem">'+desc+'</span></span></div>';
   });
   h+='<div style="font-size:.64rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:14px 0 6px">Empezar en</div>';
@@ -2960,6 +2990,7 @@ function openDishEdit(id){
   var inp='class="dnum" type="number" inputmode="decimal" min="0" step="0.25" placeholder="0"';
   var h='<input type="text" id="de-name" placeholder="Nombre (ej. Pozole)" value="'+dEsc(d?d.n:'')+'" style="margin:8px 0 8px">';
   h+='<input type="text" id="de-unit" placeholder="Se cuenta por pieza? (ej. taco, rebanada). Vacio = chico/grande" value="'+dEsc(d&&d.u?d.u:'')+'" style="margin-bottom:12px;padding:9px 12px;font-size:14px">';
+  h+='<select id="de-cat" style="width:100%;margin-bottom:12px;padding:9px 12px;font-size:14px;font-family:inherit;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:10px">'+DISH_CATS.map(function(c){return '<option value="'+c[0]+'"'+(((d&&d.cat)||'platillos')===c[0]?' selected':'')+'>Seccion: '+dEsc(c[1])+'</option>';}).join('')+'</select>';
   h+='<div style="display:grid;grid-template-columns:1fr 72px 72px;gap:6px 8px;align-items:center"><div style="font-size:.64rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Porciones</div><div style="font-size:.7rem;font-weight:700;text-align:center;color:var(--muted)">Chico / 1 pza</div><div style="font-size:.7rem;font-weight:700;text-align:center;color:var(--muted)">Grande</div>';
   DISH_G.forEach(function(g){
     h+='<div style="font-size:.8rem">'+PT[g].l+'</div><input '+inp+' id="de-ch-'+g+'" value="'+((d&&d.ch&&d.ch[g])||'')+'"><input '+inp+' id="de-gr-'+g+'" value="'+((d&&d.gr&&d.gr[g])||'')+'">';
@@ -2987,10 +3018,11 @@ function saveDish(){
   var ex=[];
   for(var i=0;document.getElementById('de-xn-'+i);i++){
     var xn=document.getElementById('de-xn-'+i).value.trim();var xa=parseFloat(document.getElementById('de-xa-'+i).value);var xg=document.getElementById('de-xg-'+i).value;
-    if(xn&&xa>0){var row={n:xn,g:xg,a:r2(xa)};var xx=document.getElementById('de-xx-'+i).value.trim();if(xx)row.x=xx;if(document.getElementById('de-xp-'+i).checked)row.pu=true;if(!document.getElementById('de-xo-'+i).checked)row.on=false;ex.push(row);}
+    var xx=document.getElementById('de-xx-'+i).value.trim();
+    if(xn&&(xa>0||(xa===0&&xx))){var row={n:xn,g:xg,a:r2(xa)};if(xx)row.x=xx;if(document.getElementById('de-xp-'+i).checked)row.pu=true;if(!document.getElementById('de-xo-'+i).checked)row.on=false;ex.push(row);}
   }
   var ds=gdish();
-  var obj={n:n,ch:ch,gr:gr,ex:ex};if(u)obj.u=u;
+  var obj={n:n,ch:ch,gr:gr,ex:ex};if(u)obj.u=u;var _cs=document.getElementById('de-cat');obj.cat=_cs?_cs.value:'platillos';
   if(_deId){var old=dishById(_deId);if(old&&old.q0&&u)obj.q0=old.q0;ds=ds.map(function(d){return d.id===_deId?Object.assign({id:d.id},obj):d;});}
   else{obj.id='d'+Date.now();ds.push(obj);}
   sdish(ds);
@@ -3286,6 +3318,11 @@ function renderValResultado(d){
   document.getElementById('val-resultado').innerHTML=h;
 }
 var CHANGELOG=[
+  {v:'2.42.0',fecha:'2026-12-02',cambios:[
+    'Agregar platillo ahora tiene secciones: Bebidas, Platillos, Starbucks, Tarascos y McDonald\'s (se abren y cierran). Al crear o editar un platillo eliges su seccion',
+    'Nuevos platillos de McDonald\'s: papas medianas, papas grandes y 10 nuggets (con o sin papas)',
+    'Nueva bebida: Agua fresca Michoacana (vaso, medio litro o litro; sandia, limon, guayaba, lima o jamaica). Las opciones de tipo ya pueden tener cantidad 0',
+  ]},
   {v:'2.41.7',fecha:'2026-12-02',cambios:[
     'Nuevos platillos: Papa horneada con queso y tocino, Medallas de carne magra asada (1 porcion de proteina por pieza) y de Starbucks: Caramel Brulee, Dragonfruit con limonada y Toffee Nut (venti, leche deslactosada, sin crema), dona de chocolate, envuelto poblano y panini 4 quesos',
   ]},
