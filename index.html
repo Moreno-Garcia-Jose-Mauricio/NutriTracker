@@ -224,7 +224,7 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(20
 </div>
 
 <div class="page active" id="page-dash">
-  <div class="ph" style="flex-wrap:wrap;row-gap:8px"><div class="ptitle">Nutri<span style="color:var(--accent)">Track</span> <span onclick="showChangelog()" style="font-size:.58rem;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;font-weight:400;vertical-align:middle;white-space:nowrap">v2.42.2</span></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto"><div style="display:flex;align-items:center;gap:5px;font-size:.72rem;white-space:nowrap"><div id="cloudDot" style="width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0"></div><span id="cloudTxt" style="color:var(--muted);white-space:nowrap">sin nube</span></div><div class="pill" id="dashDate" style="white-space:nowrap"></div></div></div>
+  <div class="ph" style="flex-wrap:wrap;row-gap:8px"><div class="ptitle">Nutri<span style="color:var(--accent)">Track</span> <span onclick="showChangelog()" style="font-size:.58rem;background:var(--card2);border:1px solid var(--border);border-radius:999px;padding:2px 8px;color:var(--muted);cursor:pointer;font-family:DM Sans,sans-serif;font-weight:400;vertical-align:middle;white-space:nowrap">v2.42.3</span></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto"><div style="display:flex;align-items:center;gap:5px;font-size:.72rem;white-space:nowrap"><div id="cloudDot" style="width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0"></div><span id="cloudTxt" style="color:var(--muted);white-space:nowrap">sin nube</span></div><div class="pill" id="dashDate" style="white-space:nowrap"></div></div></div>
   <div class="sec">
     <div class="ptabs">
       <div class="pt active" id="pt-day" onclick="setPeriod('day',this)">Hoy</div>
@@ -2756,6 +2756,9 @@ var DISH_ADD=[
  {n:'Aguacate',g:'grasas_sin',a:1},
  {n:'Tostadas o galletas',g:'cereales',a:1,on:false}]}
 ]},
+{f:'ntdishes_add8',items:[
+{id:'sd_mc_sencilla',n:"McDonald's Hamburguesa sencilla",ch:{cereales:2,proteina:1,grasas_sin:1},gr:{},ex:[]}
+]},
 {f:'ntdishes_add7',items:[
 {id:'sd_dq_limon',n:'Dairy Queen Blizzard pay de limon',ch:{cereales:6.75,grasas_sin:4},gr:{},ex:[]},
 {id:'sd_dq_frutos',n:'Dairy Queen Blizzard frutos rojos',ch:{cereales:6.75,grasas_sin:4},gr:{},ex:[]},
@@ -2810,7 +2813,7 @@ var DISH_ADD=[
 // y respeta los que borraste (ntdishes_del). Se vuelve a correr despues de bajar datos de la nube, porque la nube
 // puede traer una lista vieja que no los incluye.
 var DISH_CATS=[['bebidas','Bebidas'],['platillos','Platillos'],['starbucks','Starbucks'],['tarascos','Tarascos'],['mcdonalds',"McDonald's"],['dq','Dairy Queen'],['legarraf','Le Garraf']];
-var CAT_BY_ID={sd_refresco:'bebidas',sd_agua:'bebidas',sd_fortachon:'tarascos',sd_sb_caramel:'starbucks',sd_sb_dragon:'starbucks',sd_sb_toffee:'starbucks',sd_sb_dona:'starbucks',sd_sb_envuelto:'starbucks',sd_sb_panini:'starbucks',sd_mc_papas_m:'mcdonalds',sd_mc_papas_g:'mcdonalds',sd_mc_nuggets:'mcdonalds',sd_dq_limon:'dq',sd_dq_frutos:'dq',sd_lg_helado:'legarraf'};
+var CAT_BY_ID={sd_refresco:'bebidas',sd_agua:'bebidas',sd_fortachon:'tarascos',sd_sb_caramel:'starbucks',sd_sb_dragon:'starbucks',sd_sb_toffee:'starbucks',sd_sb_dona:'starbucks',sd_sb_envuelto:'starbucks',sd_sb_panini:'starbucks',sd_mc_papas_m:'mcdonalds',sd_mc_papas_g:'mcdonalds',sd_mc_nuggets:'mcdonalds',sd_dq_limon:'dq',sd_dq_frutos:'dq',sd_lg_helado:'legarraf',sd_mc_sencilla:'mcdonalds'};
 function seedDishes(){try{
   var del={};try{JSON.parse(localStorage.getItem('ntdishes_del')||'[]').forEach(function(i){del[i]=1;});}catch(e){}
   var cur=gdish(),ids={};cur.forEach(function(d){ids[d.id]=1;});
@@ -3332,6 +3335,9 @@ function renderValResultado(d){
   document.getElementById('val-resultado').innerHTML=h;
 }
 var CHANGELOG=[
+  {v:'2.42.3',fecha:'2026-12-02',cambios:[
+    'Nuevo platillo en McDonald\'s: Hamburguesa sencilla',
+  ]},
   {v:'2.42.2',fecha:'2026-12-02',cambios:[
     'Nuevas secciones Dairy Queen (Blizzard pay de limon y frutos rojos) y Le Garraf (helado de agua por bola: mandarina, lima, limon o jamaica, sin leche)',
   ]},
